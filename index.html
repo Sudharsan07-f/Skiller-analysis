@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🎓 AI Skill-to-Job Matching Platform</title>
+  <meta name="description" content="AI-driven resume parser, skill gap analysis, and personalized learning roadmap generator for students.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Top Navigation Header -->
+  <header>
+    <div class="container nav-container">
+      <div class="logo-wrapper">
+        <div class="logo-icon">🎓</div>
+        <span class="logo-text">AI SkillMatch</span>
+      </div>
+      <div class="profile-capsule" id="profile-capsule-display">
+        <span class="dot"></span>
+        <span id="active-candidate-name">Guest Student</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="container">
+      <h1>AI Skill-to-Job Matching</h1>
+      <p>Upload your resume, analyze your skill gaps, and get a personalized learning roadmap to land your dream job.</p>
+    </div>
+  </section>
+
+  <!-- Main Grid Dashboard -->
+  <main class="container">
+    <div class="main-grid">
+      
+      <!-- Left Column: Student Profile & Skills Entry -->
+      <aside class="panel" id="profile-panel">
+        <div class="panel-header">
+          <h2>🧑💻 Student Profile</h2>
+        </div>
+
+        <!-- Demo Presets Trigger -->
+        <div class="form-group">
+          <label class="form-label">Try Demo Candidate Presets</label>
+          <div class="preset-grid" id="presets-container">
+            <button class="btn-preset" data-profile="frontend">Frontend Novice</button>
+            <button class="btn-preset" data-profile="python">Python Beg.</button>
+            <button class="btn-preset" data-profile="fullstack">Fullstack Asp.</button>
+          </div>
+        </div>
+
+        <!-- Resume Upload Area -->
+        <div class="form-group">
+          <label class="form-label">Analyze Resume Document</label>
+          <div class="dropzone" id="resume-dropzone">
+            <!-- Scanning Animation Overlay -->
+            <div class="scanning-overlay" id="scanning-overlay">
+              <div class="scanner-beam"></div>
+              <div class="scanner-text">AI SCANNING RESUME...</div>
+            </div>
+            <span class="dropzone-icon">📤</span>
+            <p class="dropzone-text"><strong>Drag & Drop</strong> your resume here</p>
+            <p class="dropzone-hint">Supports text files (.txt). Or click to browse.</p>
+            <input type="file" id="resume-file-input" class="hidden-file-input" accept=".txt">
+          </div>
+        </div>
+
+        <!-- Copy Paste Resume Text Option -->
+        <div class="form-group text-parser-box">
+          <label class="form-label">Or Paste Resume / Cover Letter Text</label>
+          <textarea class="text-parser-area" id="resume-text-input" placeholder="Paste your resume summary, experience list, or skills descriptions here..."></textarea>
+          <button class="btn-primary" id="btn-parse-text" style="margin-top: 10px;">
+            <span>🔍</span> Extract Skills with AI
+          </button>
+        </div>
+
+        <!-- Active Skills tag cloud -->
+        <div class="form-group" style="margin-top: 24px; border-top: 1px solid var(--border-color); padding-top: 20px;">
+          <label class="form-label" style="display: flex; justify-content: space-between; align-items: center;">
+            <span>Your Identified Skills</span>
+            <span id="skills-count" style="font-size: 0.75rem; color: var(--primary); font-weight: 700;">0 skills</span>
+          </label>
+          <div class="skills-tag-container" id="skills-cloud">
+            <p class="empty-state-text" id="skills-empty-text">No skills extracted yet. Upload a resume or add skills manually below.</p>
+          </div>
+        </div>
+
+        <!-- Manual skill entry -->
+        <div class="form-group">
+          <label class="form-label">Add Missing Skill Manually</label>
+          <div class="tag-input-row">
+            <input type="text" id="manual-skill-input" class="form-input" placeholder="e.g. React, SQL, Python...">
+            <button class="btn-secondary" id="btn-add-skill">Add</button>
+          </div>
+        </div>
+
+        <!-- Persistence Button -->
+        <button class="btn-secondary" id="btn-save-profile" style="width: 100%; margin-top: 10px; display: flex; align-items: center; justify-content: center; gap: 6px;">
+          <span>💾</span> Save My Profile
+        </button>
+
+      </aside>
+
+      <!-- Right Column: Matching Jobs Feed -->
+      <section class="panel" id="jobs-panel">
+        <div class="panel-header">
+          <h2>💼 Job Board Matches</h2>
+          <span class="filter-info" id="jobs-summary-text">Loading available vacancies...</span>
+        </div>
+
+        <!-- Filter / Search input -->
+        <div class="form-group" style="margin-bottom: 24px;">
+          <input type="text" id="job-search-input" class="form-input" placeholder="🔍 Filter job listings by title, company, or tech stack...">
+        </div>
+
+        <!-- Dynamically rendered jobs list -->
+        <div class="job-cards-list" id="jobs-list-container">
+          <!-- Fallback or empty content loader -->
+          <div style="text-align: center; padding: 40px 0; color: var(--text-secondary);" id="jobs-loader">
+            <p>Fetching jobs data...</p>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Detailed Skill-Gap and Roadmap Modal -->
+  <div class="modal-overlay" id="roadmap-modal">
+    <div class="modal-content">
+      <button class="modal-close-btn" id="modal-close" aria-label="Close modal">✕</button>
+      
+      <div class="modal-body">
+        <!-- Modal Job Header Info -->
+        <div class="modal-header-section">
+          <div class="modal-job-info">
+            <h2 id="modal-job-title">Job Title</h2>
+            <div class="modal-job-company" id="modal-job-company">Company Name</div>
+            <div class="modal-job-badges">
+              <span class="modal-job-badge" id="modal-job-location">Location</span>
+              <span class="modal-job-badge" id="modal-job-salary">Salary</span>
+              <span class="modal-job-badge" id="modal-job-type">Full-Time</span>
+            </div>
+          </div>
+          <div class="modal-score-container">
+            <div class="modal-score-circle" id="modal-score-meter">
+              <span class="number" id="modal-score-value">0%</span>
+              <span class="pct">Match</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Job Description -->
+        <div class="modal-job-description" id="modal-job-desc">
+          Job description goes here...
+        </div>
+
+        <!-- Skills Overlap comparison -->
+        <div class="modal-section-title">📊 Skills Overlap Analysis</div>
+        <div class="skills-comparison-grid">
+          
+          <!-- Matching skills column -->
+          <div class="skills-comp-col matched">
+            <div class="skills-comp-header">✅ Matching Skills</div>
+            <div class="skills-comp-list" id="modal-skills-matched">
+              <!-- Dynamically populated tags -->
+            </div>
+          </div>
+
+          <!-- Missing skills column -->
+          <div class="skills-comp-col missing">
+            <div class="skills-comp-header">❌ Missing Skills</div>
+            <div class="skills-comp-list" id="modal-skills-missing">
+              <!-- Dynamically populated tags -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Timeline Roadmap -->
+        <div class="modal-section-title">🚀 Personalized Learning Roadmap</div>
+        <div class="roadmap-container" id="modal-roadmap-timeline">
+          <!-- Dynamically populated timeline nodes -->
+        </div>
+
+        <!-- Resume Advice checklist -->
+        <div class="modal-section-title">📄 Resume Improvements for this Job</div>
+        <div class="resume-advice-list" id="modal-resume-advice">
+          <!-- Dynamically populated recommendations -->
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- App Footer -->
+  <footer>
+    <div class="container">
+      <p>&copy; 2026 AI SkillMatch Platform. Powered by zero-dependency Node.js and client-side reactive DOM.</p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
